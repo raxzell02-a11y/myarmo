@@ -4,9 +4,14 @@ public class OutlineConfig {
     public static boolean enabled = true;
     public static int outlineColor = 0x00D2FF; // Default Cyan (#00D2FF)
     public static boolean fullbrightTrim = true;
+    public static boolean outlineEnabled = true;
 
     public static void toggle() {
         enabled = !enabled;
+    }
+
+    public static int getArgbColor(int alpha) {
+        return ((alpha & 0xFF) << 24) | (outlineColor & 0xFFFFFF);
     }
 
     public static float getRed() {
