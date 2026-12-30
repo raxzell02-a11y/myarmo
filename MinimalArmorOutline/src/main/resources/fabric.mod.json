@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "minimalarmoroutline",
+  "version": "${version}",
+  "name": "Minimal Armor Outline",
+  "description": "Emissive armor trims & customizable outline color for My Minimal Armor.",
+  "authors": ["xevelx"],
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.javrock.minimalarmoroutline.MinimalArmorOutlineClient"
+    ]
+  },
+  "mixins": [
+    "minimalarmoroutline.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
