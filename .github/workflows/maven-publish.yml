@@ -1,0 +1,57 @@
+name: Build MinimalArmorOutline
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Setup Gradle 9.2.0
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.0'
+
+      - name: Resolve latest Fabric API for 1.21.11
+        shell: bash
+        run: |
+          META_URL="https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/maven-metadata.xml"
+          LATEST_API=$(curl -fsSL "$META_URL" | grep -oE '<version>[^<]+\+1\.21\.11</version>' | sed -E 's/<\/?version>//g' | tail -n 1)
+          if [ -n "$LATEST_API" ]; then
+            echo "Resolved fabric_version=$LATEST_API"
+            PROP_FILE="gradle.properties"
+            [ -f "MinimalArmorOutline/gradle.properties" ] && PROP_FILE="MinimalArmorOutline/gradle.properties"
+            sed -i "s/^fabric_version=.*/fabric_version=${LATEST_API}/" "$PROP_FILE"
+          else
+            echo "Could not auto-resolve 1.21.11 Fabric API from metadata; keeping gradle.properties"
+          fi
+
+      - name: Build Mod
+        run: |
+          if [ -f "build.gradle" ]; then
+            gradle build --no-daemon
+          else
+            gradle -p MinimalArmorOutline build --no-daemon
+          fi
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MinimalArmorOutline-1.21.11
+          path: |
+            build/libs/*.jar
+            MinimalArmorOutline/build/libs/*.jar
